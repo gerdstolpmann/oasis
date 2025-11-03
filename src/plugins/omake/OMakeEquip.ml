@@ -370,29 +370,31 @@ let get_ocamlpacks ?(transitive=false) pkg bs =
       OASISBuildSection.transitive_build_depends pkg
     else
       OASISSection.MapSection.empty in
-  List.flatten
-    (List.map
-       (function
-         | FindlibPackage(flib,_) -> [flib]
-         | InternalLibrary sect_name when transitive ->
-           let sect =
-             try OASISSection.section_find (`Library,sect_name) pkg.sections
-             with Not_found ->
-               failwith (sprintf "Cannot find section: %s" sect_name) in
-           let deps =
-             OASISSection.MapSection.find sect trans_map in
-           List.flatten
-             (List.map
+  List.fold_left
+    (fun acc elem ->
+      match elem with
+        | FindlibPackage(flib,_) -> StrSet.add flib acc
+        | InternalLibrary sect_name when transitive ->
+            let sect =
+              try OASISSection.section_find (`Library,sect_name) pkg.sections
+              with Not_found ->
+                failwith (sprintf "Cannot find section: %s" sect_name) in
+            let deps =
+              OASISSection.MapSection.find sect trans_map in
+            List.fold_left
+              (fun acc ->
                 (function
-                  | FindlibPackage(flib,_) -> [flib]
-                  | InternalLibrary _ -> []
+                 | FindlibPackage(flib,_) -> StrSet.add flib acc
+                 | InternalLibrary _ -> acc
                 )
-                deps
-             )
-         | InternalLibrary _ -> []
-       )
-       bs.bs_build_depends
+              )
+              acc
+              deps
+        | InternalLibrary _ -> acc
     )
+    StrSet.empty
+    bs.bs_build_depends
+  |> StrSet.elements
 
 let get_c_object name =
   OASISUnixPath.chop_extension name ^ ".o"
@@ -503,7 +505,7 @@ let add_sources map path module_includes ocamlpacks pkg cs bs pack_flag =
               ]
             else
               []
-           ) @ dir.dir_accu in
+           ) in
        let dir' =
          { dir with
            dir_pack = Some pack_flag;

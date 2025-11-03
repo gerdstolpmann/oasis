@@ -391,12 +391,10 @@ OASIS_build_OCamlLibrary(name,modules,c_objects) =
             $(BYTELIB) $(NATIVELIB) $(CLIB) $(LIBSTUBS): $(CMOFILES) $(CMXFILES) $(OFILES) $(C_OBJECTS) $(BYTEDEPS) $(NATIVEDEPS)
                 $(OCAMLMKLIB) \
                      $(OCAML_LIB_CCLIB) $(flags) $(byteflags) \
-                     $(OCAMLMKLIBFLAGS) \
                      -ocamlc "$(OCAMLC)" \
                      -o $(LIBNAME) -oc $(STUBS) \
                      $(OCamlLinkSort $(CMOFILES)) $(C_OBJECTS)
                 $(OCAMLMKLIB) \
-                     $(OCAMLMKLIBFLAGS) \
                      $(OCAML_LIB_CCLIB) $(flags) $(natflags) \
                      -ocamlopt "$(OCAMLOPT)" \
                      -o $(LIBNAME) -oc $(STUBS) \
@@ -404,7 +402,6 @@ OASIS_build_OCamlLibrary(name,modules,c_objects) =
         else
             $(BYTELIB) $(LIBSTUBS): $(CMOFILES) $(C_OBJECTS) $(BYTEDEPS)
                 $(OCAMLMKLIB) \
-                     $(OCAMLMKLIBFLAGS) \
                      $(OCAML_LIB_CCLIB) $(flags) $(byteflags) \
                      -ocamlc "$(OCAMLC)" \
                      -o $(LIBNAME) -oc $(STUBS) \
@@ -412,7 +409,6 @@ OASIS_build_OCamlLibrary(name,modules,c_objects) =
 
             $(NATIVELIB) $(CLIB) $(LIBSTUBS): $(CMXFILES) $(OFILES) $(C_OBJECTS) $(NATIVEDEPS) $(CLIBDEPS)
                 $(OCAMLMKLIB) \
-                     $(OCAMLMKLIBFLAGS) \
                      $(OCAML_LIB_CCLIB) $(flags) $(natflags) \
                      -ocamlopt "$(OCAMLOPT)" \
                      -o $(LIBNAME) -oc $(STUBS) \
@@ -443,7 +439,7 @@ OASIS_build_OCamlLibrary(name,modules,c_objects) =
                  $(OCamlLinkSort $(CMXFILES))
 
     $(CMXSFILE): $(NATIVELIB) $(CLIB)
-        $(OCAMLOPTLINK) -shared -linkall -cclib -L. -o $(CMXSFILE) $(NATIVELIB)
+        $(OCAMLOPTLINK) -shared -cclib -L. -o $(CMXSFILE) $(NATIVELIB)
 
     $(LIBODOCFILE): $(ODOCFILES)
          section
@@ -555,8 +551,8 @@ OASIS_concat2(seq1, seq2) =
 # A version of set-diff that ignores the case of the first letter
 # of the basename
 OASIS_set_diff(set1, set2) =
-    private.dir2[] = $(dirname $(set2))
-    private.base2[] = $(basename $(set2))
+    private.dir2 = $(dirname $(set2))
+    private.base2 = $(basename $(set2))
     private.base2_lc = $(uncapitalize $(base2))
     private.base2_uc = $(capitalize $(base2))
     private.set2_lc = $(OASIS_concat2 $(dir2), $(base2_lc))
@@ -613,13 +609,13 @@ OASIS_build_OCamlExecutable(name,mainmodule,c_objects) =
     private.flags =
     private.byteflags =
     if $(gt $(length $(OCAML_LINK_CCLIB)), 0)
-        flags += -cclib $(OCAML_LINK_CCLIB)
+        flags += -cclib "$(OCAML_LINK_CCLIB)"
         export flags
     if $(gt $(length $(OCAML_LINK_DLLIB)), 0)
-        byteflags += -dllib $(OCAML_LINK_DLLIB)
+        byteflags += -dllib "$(OCAML_LINK_DLLIB)"
         export byteflags
     if $(gt $(length $(OCAML_LINK_DLLPATH)), 0)
-        byteflags += -dllpath $(OCAML_LINK_DLLPATH)
+        byteflags += -dllpath "$(OCAML_LINK_DLLPATH)"
         export byteflags
 
     #
