@@ -609,13 +609,13 @@ OASIS_build_OCamlExecutable(name,mainmodule,c_objects) =
     private.flags =
     private.byteflags =
     if $(gt $(length $(OCAML_LINK_CCLIB)), 0)
-        flags += -cclib $(OCAML_LINK_CCLIB)
+        flags += -cclib "$(OCAML_LINK_CCLIB)"
         export flags
     if $(gt $(length $(OCAML_LINK_DLLIB)), 0)
-        byteflags += -dllib $(OCAML_LINK_DLLIB)
+        byteflags += -dllib "$(OCAML_LINK_DLLIB)"
         export byteflags
     if $(gt $(length $(OCAML_LINK_DLLPATH)), 0)
-        byteflags += -dllpath $(OCAML_LINK_DLLPATH)
+        byteflags += -dllpath "$(OCAML_LINK_DLLPATH)"
         export byteflags
 
     #
