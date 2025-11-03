@@ -505,7 +505,7 @@ let add_sources map path module_includes ocamlpacks pkg cs bs pack_flag =
               ]
             else
               []
-           ) @ dir.dir_accu in
+           ) in
        let dir' =
          { dir with
            dir_pack = Some pack_flag;
